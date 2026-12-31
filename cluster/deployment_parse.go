@@ -54,7 +54,7 @@ func (c *Cluster) parseDeployment(data []byte) (cri.DeploymentSpec, error) {
 		spec.Deployment.Kind = "service"
 	}
 
-	if spec.Deployment.MaxSurge == 0 {
+	if spec.Deployment.MaxSurge == 0 || spec.Deployment.MaxSurge >= 100 {
 		spec.Deployment.MaxSurge = 25
 	}
 

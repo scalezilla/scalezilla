@@ -75,8 +75,12 @@ func (c *CRI) CreateContainer(ctx context.Context, spec CreateContainerSpec) err
 	}
 
 	additionalContainerLabels := map[string]string{
-		"namespace": spec.Namespace,
-		"provider":  "scalezilla",
+		"namespace":      spec.Namespace,
+		"provider":       "scalezilla",
+		"replicaset":     spec.Replicaset,
+		"container_id":   spec.PodID,
+		"container_name": spec.ContainerName,
+		"pod_name":       spec.ContainerName,
 	}
 
 	container, err := client.NewContainer(cctx, spec.ContainerID, image, spec.Labels, additionalContainerLabels)
@@ -203,6 +207,7 @@ func (c *CRI) ListContainer(ctx context.Context, namespace string) ([]ContainerL
 							Image:     image,
 							Runtime:   runtimeName,
 							Status:    status,
+							CreatedAt: info.CreatedAt,
 						})
 					}
 				} else if n, ok := info.Labels["namespace"]; ok && n == namespace {
@@ -230,6 +235,7 @@ func (c *CRI) ListContainer(ctx context.Context, namespace string) ([]ContainerL
 						Image:     image,
 						Runtime:   runtimeName,
 						Status:    status,
+						CreatedAt: info.CreatedAt,
 					})
 				}
 			}
