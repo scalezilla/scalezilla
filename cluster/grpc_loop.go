@@ -1,6 +1,8 @@
 package cluster
 
-import "time"
+import (
+	"time"
+)
 
 // grpcLoop receive all rpc requests or responses
 // from other nodes and also client commands
@@ -39,8 +41,12 @@ func (c *Cluster) grpcLoop() {
 			}
 
 		case <-tickerNodePolling.C:
-			if c.isRunning.Load() && !c.dev {
-				c.reqServiceNodePolling()
+			if c.isRunning.Load() {
+				if c.dev {
+					_ = c.checkSystemInfo()
+				} else {
+					c.reqServiceNodePolling()
+				}
 			}
 
 		case data, ok := <-c.rpcServiceNodePollingChanReq:

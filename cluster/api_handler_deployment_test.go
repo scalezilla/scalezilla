@@ -103,6 +103,7 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 		for _, tc := range tests {
 			cfg := basicClusterConfig{randomPort: false, dev: true}
 			cluster := makeBasicCluster(cfg)
+			cluster.ctx = context.Background()
 			cluster.config.DataDir = filepath.Join(cluster.config.DataDir, fake.CharactersN(10))
 			store, err := cluster.buildStore()
 			defer func() {
@@ -157,6 +158,8 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 				}
 			}
 
+			cluster.wg.Go(cluster.schedulerLoop)
+			cluster.wg.Go(cluster.schedulerDeploymentLoop)
 			router := cluster.newApiRouters()
 			w := makeHTTPRequestRecorder(router, tc.method, tc.uri, header, payload)
 			assert.Equal(tc.expectedStatusCode, w.Code, fmt.Sprintf("Failed to perform http %s request", tc.method))
@@ -191,9 +194,13 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 		for _, tc := range tests {
 			cfg := basicClusterConfig{randomPort: false, dev: true}
 			cluster := makeBasicCluster(cfg)
+			cluster.ctx = context.Background()
+			ctx, cancel := context.WithCancel(context.Background())
+			cluster.ctx = ctx
 			cluster.config.DataDir = filepath.Join(cluster.config.DataDir, fake.CharactersN(10))
 			store, err := cluster.buildStore()
 			defer func() {
+				cancel()
 				_ = os.RemoveAll(cluster.config.DataDir)
 			}()
 			assert.Nil(err)
@@ -233,6 +240,8 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 				}
 			}
 
+			cluster.wg.Go(cluster.schedulerLoop)
+			cluster.wg.Go(cluster.schedulerDeploymentLoop)
 			router := cluster.newApiRouters()
 			cluster.fsm.memoryDeploymentExistsFunc = func(namespace, deploymentName []byte) bool {
 				return true
@@ -272,9 +281,13 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 		for _, tc := range tests {
 			cfg := basicClusterConfig{randomPort: false, dev: true}
 			cluster := makeBasicCluster(cfg)
+			cluster.ctx = context.Background()
+			ctx, cancel := context.WithCancel(context.Background())
+			cluster.ctx = ctx
 			cluster.config.DataDir = filepath.Join(cluster.config.DataDir, fake.CharactersN(10))
 			store, err := cluster.buildStore()
 			defer func() {
+				cancel()
 				_ = os.RemoveAll(cluster.config.DataDir)
 			}()
 			assert.Nil(err)
@@ -320,6 +333,8 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 				return []byte(`{a`), nil
 			}
 
+			cluster.wg.Go(cluster.schedulerLoop)
+			cluster.wg.Go(cluster.schedulerDeploymentLoop)
 			router := cluster.newApiRouters()
 			w := makeHTTPRequestRecorder(router, tc.method, tc.uri, header, payload)
 			assert.Equal(tc.expectedStatusCode, w.Code, fmt.Sprintf("Failed to perform http %s request", tc.method))
@@ -351,9 +366,13 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 		for _, tc := range tests {
 			cfg := basicClusterConfig{randomPort: false, dev: true}
 			cluster := makeBasicCluster(cfg)
+			cluster.ctx = context.Background()
+			ctx, cancel := context.WithCancel(context.Background())
+			cluster.ctx = ctx
 			cluster.config.DataDir = filepath.Join(cluster.config.DataDir, fake.CharactersN(10))
 			store, err := cluster.buildStore()
 			defer func() {
+				cancel()
 				_ = os.RemoveAll(cluster.config.DataDir)
 			}()
 			assert.Nil(err)
@@ -423,6 +442,8 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 				return buffer.Bytes(), nil
 			}
 
+			cluster.wg.Go(cluster.schedulerLoop)
+			cluster.wg.Go(cluster.schedulerDeploymentLoop)
 			router := cluster.newApiRouters()
 			w := makeHTTPRequestRecorder(router, tc.method, tc.uri, header, payload)
 			assert.Equal(tc.expectedStatusCode, w.Code, fmt.Sprintf("Failed to perform http %s request", tc.method))
@@ -454,9 +475,13 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 		for _, tc := range tests {
 			cfg := basicClusterConfig{randomPort: false, dev: true}
 			cluster := makeBasicCluster(cfg)
+			cluster.ctx = context.Background()
+			ctx, cancel := context.WithCancel(context.Background())
+			cluster.ctx = ctx
 			cluster.config.DataDir = filepath.Join(cluster.config.DataDir, fake.CharactersN(10))
 			store, err := cluster.buildStore()
 			defer func() {
+				cancel()
 				_ = os.RemoveAll(cluster.config.DataDir)
 			}()
 			assert.Nil(err)
@@ -538,6 +563,8 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 			require.NoError(t, err)
 			payload = string(b)
 
+			cluster.wg.Go(cluster.schedulerLoop)
+			cluster.wg.Go(cluster.schedulerDeploymentLoop)
 			router := cluster.newApiRouters()
 			w := makeHTTPRequestRecorder(router, tc.method, tc.uri, header, payload)
 			assert.Equal(tc.expectedStatusCode, w.Code, fmt.Sprintf("Failed to perform http %s request", tc.method))
@@ -569,9 +596,13 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 		for _, tc := range tests {
 			cfg := basicClusterConfig{randomPort: false, dev: true}
 			cluster := makeBasicCluster(cfg)
+			cluster.ctx = context.Background()
+			ctx, cancel := context.WithCancel(context.Background())
+			cluster.ctx = ctx
 			cluster.config.DataDir = filepath.Join(cluster.config.DataDir, fake.CharactersN(10))
 			store, err := cluster.buildStore()
 			defer func() {
+				cancel()
 				_ = os.RemoveAll(cluster.config.DataDir)
 			}()
 			assert.Nil(err)
@@ -657,6 +688,8 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 			require.NoError(t, err)
 			payload = string(b)
 
+			cluster.wg.Go(cluster.schedulerLoop)
+			cluster.wg.Go(cluster.schedulerDeploymentLoop)
 			router := cluster.newApiRouters()
 			w := makeHTTPRequestRecorder(router, tc.method, tc.uri, header, payload)
 			assert.Equal(tc.expectedStatusCode, w.Code, fmt.Sprintf("Failed to perform http %s request", tc.method))

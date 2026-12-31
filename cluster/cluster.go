@@ -62,8 +62,12 @@ func NewCluster(config ClusterInitialConfig) (*Cluster, error) {
 
 	// deployment
 	c.di.submitCommandDeploymentWriteFunc = c.submitCommandDeploymentWrite
-	// must be kept, it's not an error
+	// must be kept, it's NOT an error
 	c.di.stableSubmitCommandDeploymentWriteFunc = c.submitCommandDeploymentWrite
+
+	_ = c.checkSystemInfo()
+
+	c.scheduler = newScheduler()
 
 	c.buildDataDir()
 	if config.Dev {
@@ -105,6 +109,8 @@ func (c *Cluster) Start() error {
 	}
 	c.logger.Info().Msg("server started successfully")
 
+	c.wg.Go(c.schedulerLoop)
+	c.wg.Go(c.schedulerDeploymentLoop)
 	c.isRunning.Store(true)
 	<-c.ctx.Done()
 

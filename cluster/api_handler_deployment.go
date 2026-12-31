@@ -130,31 +130,87 @@ func (cc *Cluster) deploymentApply(c *gin.Context) {
 			Labels:         spec.Deployment.Metadata,
 		}
 
-		if err := cc.di.createContainerFunc(cc.ctx, cspec); err != nil {
+		responseChan := make(chan error, 1)
+		tracking := deploymentTracking{
+			name:            spec.Deployment.Name,
+			version:         state.NewRollingVersion,
+			replicasTarget:  spec.Deployment.Replicas,
+			mustBeScheduled: true,
+			cspec:           cspec,
+			dspec:           spec,
+			state:           state,
+			ctx:             cc.ctx,
+			responseChan:    responseChan,
+		}
+
+		select {
+		case cc.scheduler.evaluationTrackingChanReq <- tracking:
+
+		case <-cc.ctx.Done():
 			cc.logger.Error().Err(err).
 				Str("component", "deployment").
 				Str("namespace", spec.Deployment.Namespace).
 				Str("deploymentName", spec.Deployment.Name).
 				Msgf("fail to create container")
-			c.JSON(http.StatusBadRequest, gin.H{"error": err})
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": ErrShutdown})
+			return
+
+		case <-time.After(500 * time.Millisecond):
+			cc.logger.Error().Err(err).
+				Str("component", "deployment").
+				Str("namespace", spec.Deployment.Namespace).
+				Str("deploymentName", spec.Deployment.Name).
+				Msgf("create container timed out")
+			c.JSON(http.StatusGatewayTimeout, gin.H{"error": ErrTimeout})
 			return
 		}
 
-		c.JSON(http.StatusOK, APIGenericResponse{Message: "deployment successful"})
-		// make version stable
-		state.NewRollingVersion = -1
-		if entry, ok := state.Content[version]; ok {
-			entry.IsStable = true
-			state.Content[version] = entry
-			if err := cc.di.stableSubmitCommandDeploymentWriteFunc(10*time.Second, state); err != nil {
+		select {
+		case err := <-responseChan:
+			if err != nil {
 				cc.logger.Error().Err(err).
 					Str("component", "deployment").
 					Str("namespace", spec.Deployment.Namespace).
 					Str("deploymentName", spec.Deployment.Name).
-					Msgf("fail to set deployment as stable")
+					Msgf("fail to create container")
+				c.JSON(http.StatusBadRequest, gin.H{"error": err})
+				return
 			}
+
+			c.JSON(http.StatusOK, APIGenericResponse{Message: "deployment successful"})
+			// make version stable
+			state.NewRollingVersion = -1
+			if entry, ok := state.Content[version]; ok {
+				entry.IsStable = true
+				state.Content[version] = entry
+				if err := cc.di.stableSubmitCommandDeploymentWriteFunc(10*time.Second, state); err != nil {
+					cc.logger.Error().Err(err).
+						Str("component", "deployment").
+						Str("namespace", spec.Deployment.Namespace).
+						Str("deploymentName", spec.Deployment.Name).
+						Msgf("fail to mark deployment as stable")
+				}
+			}
+			return
+
+		case <-cc.ctx.Done():
+			cc.logger.Error().Err(err).
+				Str("component", "deployment").
+				Str("namespace", spec.Deployment.Namespace).
+				Str("deploymentName", spec.Deployment.Name).
+				Msgf("fail to create container")
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": ErrShutdown})
+			return
+
+		case <-time.After(2 * time.Minute):
+			cc.logger.Error().Err(err).
+				Str("component", "deployment").
+				Str("namespace", spec.Deployment.Namespace).
+				Str("deploymentName", spec.Deployment.Name).
+				Msgf("fail to create container")
+			c.JSON(http.StatusGatewayTimeout, gin.H{"error": err})
+			return
 		}
-		return
 	}
 
 	c.JSON(http.StatusForbidden, gin.H{"error": rafty.ErrNotLeader.Error()})
