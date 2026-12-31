@@ -244,6 +244,9 @@ type Cluster struct {
 	// nodeRegisterTimer is the frequency at which the node
 	// will send node register rpc request to the leader
 	nodeRegisterTimer time.Duration
+
+	// scheduler holds requirements to run the bin pack scheduler
+	scheduler *binPackScheduler
 }
 
 // dependencyInjections is a struct holding all

@@ -72,6 +72,7 @@ func (c *Cluster) buildDevConfig(config ClusterInitialConfig) {
 	c.config.HTTPPort = config.HTTPPort
 	c.config.GRPCPort = config.GRPCPort
 	c.config.RaftGRPCPort = config.RaftGRPCPort
+	c.config.Hostname = "dev"
 	server := &Server{
 		Raft: &RaftConfig{
 			TimeMultiplier:    1,
