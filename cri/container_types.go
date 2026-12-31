@@ -35,9 +35,12 @@ type ImageSpec struct {
 type CreateContainerSpec struct {
 	Namespace      string
 	ContainerID    string
+	ContainerName  string
 	Labels         map[string]string
 	Image          ImageSpec
 	DefaultLogPath string
+	Replicaset     string
+	PodID          string
 }
 
 type DeploymentSpec struct {
