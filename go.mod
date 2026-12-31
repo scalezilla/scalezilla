@@ -1,6 +1,6 @@
 module github.com/scalezilla/scalezilla
 
-go 1.26.0
+go 1.27.5
 
 require (
 	github.com/Lord-Y/rafty v0.0.4
