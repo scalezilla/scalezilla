@@ -500,9 +500,8 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 				dataFile, err = os.ReadFile(configFile)
 				require.NoError(t, err)
 
-				b, err := json.Marshal(APIDeploymentApplyRequest{HCLContent: string(dataFile)})
+				_, err = json.Marshal(APIDeploymentApplyRequest{HCLContent: string(dataFile)})
 				require.NoError(t, err)
-				payload = string(b)
 			}
 
 			mock := mockRafty{}
@@ -621,9 +620,8 @@ func TestCluster_api_handler_deployment(t *testing.T) {
 				dataFile, err = os.ReadFile(configFile)
 				require.NoError(t, err)
 
-				b, err := json.Marshal(APIDeploymentApplyRequest{HCLContent: string(dataFile)})
+				_, err = json.Marshal(APIDeploymentApplyRequest{HCLContent: string(dataFile)})
 				require.NoError(t, err)
-				payload = string(b)
 			}
 
 			mock := mockRafty{}

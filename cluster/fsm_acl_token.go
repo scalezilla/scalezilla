@@ -29,9 +29,8 @@ func (m *memoryStore) aclTokenGet(key []byte) ([]byte, error) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
-	keyName := string(key)
-	if _, ok := m.aclToken[keyName]; ok {
-		return m.logs[m.aclToken[keyName].index].Command, nil
+	if _, ok := m.aclToken[string(key)]; ok {
+		return m.logs[m.aclToken[string(key)].index].Command, nil
 	}
 	return nil, rafty.ErrKeyNotFound
 }
@@ -53,9 +52,8 @@ func (m *memoryStore) aclTokenDelete(key []byte) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	data := string(key)
-	if _, ok := m.aclToken[data]; ok {
-		delete(m.logs, m.aclToken[data].index)
+	if _, ok := m.aclToken[string(key)]; ok {
+		delete(m.logs, m.aclToken[string(key)].index)
 		delete(m.aclToken, string(key))
 	}
 }

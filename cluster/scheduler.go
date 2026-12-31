@@ -133,7 +133,7 @@ func (c *Cluster) evaluatePlacement(spec cri.DeploymentSpec, state deploymentSta
 		}
 
 		if compact(float64(spec.Deployment.Pod.Container.Resources.Memory), float64(totalMemory), float64(c.systemInfo.Memory.Total)) >= 100 {
-			return fmt.Errorf("Memory resources exhausted on %s", c.config.Hostname)
+			return fmt.Errorf("memory resources exhausted on %s", c.config.Hostname)
 		}
 
 		c.scheduler.mu.Lock()
