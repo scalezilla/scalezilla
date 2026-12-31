@@ -4,7 +4,7 @@ COVERAGE=/tmp/coverage.out
 cd /home/vagrant/scalezilla
 go mod download
 
-go clean -cache && go test -v -race ./... -coverpkg=./... -coverprofile=${COVERAGE}
+go clean -cache && go test -v -race ./... -coverpkg=./... -coverprofile=${COVERAGE} --timeout 5m
 if [ $? == 0 ]
 then
   RUN=true
