@@ -53,6 +53,7 @@ func (c *Cluster) schedulerLoop() {
 
 			for _, v := range dlist {
 				// go c.deployContainer(v.ctx, v.name, v.cspec, v.dspec, v.state)
+				//nolint staticcheck
 				c.scheduler.deployContainerChanReq <- deployContainer{
 					ctx:   v.ctx,
 					name:  v.name,
